@@ -1,7 +1,7 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideWrench, lucideTruck, lucideBanknote, lucideHandshake } from '@ng-icons/lucide';
+import { lucideWrench, lucideTruck, lucideBanknote, lucideHandshake, lucideCalendarClock } from '@ng-icons/lucide';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
@@ -11,12 +11,13 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { ManutencaoService } from '../../../core/services/veiculos/manutencao-service';
+import { ManutencaoParceladaService } from '../../../core/services/veiculos/manutencao-parcelada-service';
 import { NegocioService } from '../../../core/services/negocio-service';
 import { SafraService } from '../../../core/services/safra/safra-service';
 import { ToastService } from '../../../core/services/toast-service';
 import { IEquipamento } from '../../../shared/interfaces/IEquipamento';
 import { IFornecedor } from '../../../shared/interfaces/IFornecedor';
-import { FormaPagamentoManutencao, TipoManutencao } from '../../../shared/interfaces/IManutencao';
+import { TipoManutencao } from '../../../shared/interfaces/IManutencao';
 import { INegocio } from '../../../shared/interfaces/INegocio';
 import { ISafra } from '../../../shared/interfaces/ISafras';
 import { IProjeto } from '../../../shared/interfaces/IProjeto';
@@ -27,6 +28,9 @@ import { ProjetoService } from '../../../core/services/projeto/projeto-service';
 
 type TipoAtivo = 'VEICULO' | 'EQUIPAMENTO';
 type Vinculo = 'NEGOCIO' | 'SAFRA' | 'PROJETO';
+type ModoPagamento = 'A_VISTA' | 'PARCELADO' | 'FORNECEDOR';
+
+const MAX_PARCELAS = 60;
 
 interface NovaManutencaoContext {
   fazendaId: number;
@@ -49,7 +53,7 @@ interface NovaManutencaoContext {
     HlmTextareaImports,
     NgIcon,
   ],
-  providers: [provideIcons({ lucideWrench, lucideTruck, lucideBanknote, lucideHandshake })],
+  providers: [provideIcons({ lucideWrench, lucideTruck, lucideBanknote, lucideHandshake, lucideCalendarClock })],
   styleUrl: './nova-manutencao.css',
   templateUrl: './nova-manutencao.html',
 })
@@ -59,6 +63,7 @@ export class NovaManutencao implements OnInit {
   private fb = inject(FormBuilder);
   private manutencaoService = inject(ManutencaoService);
   private manutencaoEquipamentoService = inject(ManutencaoEquipamentoService);
+  private manutencaoParceladaService = inject(ManutencaoParceladaService);
   private fornecedorService = inject(FornecedorService);
   private negocioService = inject(NegocioService);
   private safraService = inject(SafraService);
@@ -69,11 +74,13 @@ export class NovaManutencao implements OnInit {
   maxDate = new Date();
 
   tipoAtivo = signal<TipoAtivo>(this.context.tipoAtivoInicial);
-  ativoId = signal<number | null>(this.context.ativoIdInicial);
+  // "Todos" na tela de manutenção chega como 0: tratado como sem seleção
+  ativoId = signal<number | null>(this.context.ativoIdInicial || null);
 
-  formaPagamento = signal<FormaPagamentoManutencao>('A_VISTA');
+  modoPagamento = signal<ModoPagamento>('A_VISTA');
   fornecedores = signal<IFornecedor[]>([]);
   fornecedorId = signal<number | null>(null);
+  numeroParcelas = signal<number>(1);
 
   vinculo = signal<Vinculo>('NEGOCIO');
   negocios = signal<INegocio[]>([]);
@@ -96,6 +103,43 @@ export class NovaManutencao implements OnInit {
   ];
   tipoSelecionado = signal<TipoManutencao>('PREVENTIVA');
 
+  // Parcelado exige 2+ parcelas; com fornecedor, 1 parcela = pagamento único
+  minParcelas = computed(() => (this.modoPagamento() === 'PARCELADO' ? 2 : 1));
+
+  fornecedorSelecionado = computed(() => this.fornecedores().find((f) => f.id === this.fornecedorId()) ?? null);
+
+  diaVencimentoFornecedor = computed(() =>
+    this.modoPagamento() === 'FORNECEDOR' ? (this.fornecedorSelecionado()?.diaVencimento ?? null) : null,
+  );
+
+  usaDiaDoFornecedor = computed(() => this.diaVencimentoFornecedor() != null);
+
+  fornecedorSemDia = computed(
+    () =>
+      this.modoPagamento() === 'FORNECEDOR' &&
+      this.fornecedorSelecionado() != null &&
+      this.diaVencimentoFornecedor() == null,
+  );
+
+  // Pede a data da 1ª parcela quando não há dia de fornecedor para usar
+  exigeDataVencimento = computed(() => this.modoPagamento() === 'PARCELADO' || this.fornecedorSemDia());
+
+  // Mesma regra do backend: próxima ocorrência do dia (hoje, se hoje for o dia)
+  proximoVencimento = computed(() => {
+    const dia = this.diaVencimentoFornecedor();
+    if (dia == null) return null;
+    const hoje = new Date();
+    const mes = hoje.getDate() <= dia ? hoje.getMonth() : hoje.getMonth() + 1;
+    return new Date(hoje.getFullYear(), mes, dia);
+  });
+
+  valorParcela = computed(() => {
+    const total = this.valorRaw();
+    const n = this.numeroParcelas();
+    if (!total || !n) return 0;
+    return total / n;
+  });
+
   itemToStringTipo = (value: TipoManutencao | null | undefined) =>
     this.tipoOptions.find((o) => o.value === value)?.label ?? '';
 
@@ -116,9 +160,11 @@ export class NovaManutencao implements OnInit {
   itemToStringProjeto = (value: number | null | undefined) =>
     this.projetos().find((p) => p.id === value)?.nome ?? '';
 
+  // data: só à vista | primeiraDataVencimento: parcelado, ou fornecedor sem dia cadastrado
   form = this.fb.group({
     descricao: [''],
-    data: [new Date(), Validators.required],
+    data: [new Date() as Date | null],
+    primeiraDataVencimento: [new Date() as Date | null],
     observacao: [''],
   });
 
@@ -156,13 +202,23 @@ export class NovaManutencao implements OnInit {
     if (value) this.tipoSelecionado.set(value);
   }
 
-  onFormaPagamentoChange(forma: FormaPagamentoManutencao): void {
-    this.formaPagamento.set(forma);
-    if (forma === 'A_VISTA') this.fornecedorId.set(null);
+  onModoPagamentoChange(modo: ModoPagamento): void {
+    this.modoPagamento.set(modo);
+    if (modo !== 'FORNECEDOR') this.fornecedorId.set(null);
+    if (modo === 'PARCELADO') this.numeroParcelas.set(Math.max(this.numeroParcelas(), 2));
   }
 
   onFornecedorIdChange(value: number | null | undefined): void {
     this.fornecedorId.set(value ?? null);
+  }
+
+  onNumeroParcelasInput(valor: string): void {
+    const n = Number(valor.replace(/\D/g, ''));
+    this.numeroParcelas.set(isNaN(n) ? 0 : Math.min(n, MAX_PARCELAS));
+  }
+
+  onNumeroParcelasBlur(): void {
+    this.numeroParcelas.set(Math.max(this.numeroParcelas(), this.minParcelas()));
   }
 
   onVinculoChange(vinculo: Vinculo): void {
@@ -204,24 +260,29 @@ export class NovaManutencao implements OnInit {
     return valor.toLocaleString('pt-BR');
   }
 
+  formatarData(data: Date | null): string {
+    return data ? data.toLocaleDateString('pt-BR') : '';
+  }
+
   cancelar(): void {
     this.dialogRef.close(false);
   }
 
   salvar(): void {
-    if (this.form.invalid || this.ativoId() == null) {
-      this.form.markAllAsTouched();
+    if (this.ativoId() == null) {
+      this.toastService.showError('Erro', `Selecione o ${this.tipoAtivo() === 'VEICULO' ? 'veículo' : 'equipamento'}`);
       return;
     }
 
-    if (!this.valorRaw() || this.valorRaw()! <= 0) {
+    const valor = this.valorRaw();
+    if (!valor || valor <= 0) {
       this.toastService.showError('Erro', 'Informe o valor da manutenção');
       return;
     }
 
-    const formaPagamento = this.formaPagamento();
+    const modo = this.modoPagamento();
 
-    if (formaPagamento === 'FORNECEDOR_CREDENCIADO' && this.fornecedorId() == null) {
+    if (modo === 'FORNECEDOR' && this.fornecedorId() == null) {
       this.toastService.showError('Erro', 'Selecione o fornecedor');
       return;
     }
@@ -236,41 +297,118 @@ export class NovaManutencao implements OnInit {
       return;
     }
 
+    if (modo === 'A_VISTA') {
+      this.salvarAVista(valor, negocioId, safraId, projetoId);
+    } else {
+      this.salvarParcelado(valor, negocioId, safraId, projetoId);
+    }
+  }
+
+  private salvarAVista(valor: number, negocioId: number | null, safraId: number | null, projetoId: number | null): void {
+    const data = this.form.value.data;
+    if (!data) {
+      this.toastService.showError('Erro', 'Informe a data da manutenção');
+      return;
+    }
+
     this.salvando.set(true);
 
     const base = {
       tipo: this.tipoSelecionado(),
       descricao: this.form.value.descricao || undefined,
-      data: (this.form.value.data as Date).toISOString().split('T')[0],
-      valor: this.valorRaw()!,
+      data: this.formatarDataIso(data),
+      valor,
       observacao: this.form.value.observacao || undefined,
       fazendaId: this.context.fazendaId,
       negocioId: negocioId ?? undefined,
       safraId: safraId ?? undefined,
       projetoId: projetoId ?? undefined,
-      formaPagamento,
-      fornecedorId: formaPagamento === 'FORNECEDOR_CREDENCIADO' ? this.fornecedorId()! : undefined,
+      formaPagamento: 'A_VISTA' as const,
     };
 
-    const onSuccess = () => {
-      this.toastService.showSuccess('Sucesso', 'Manutenção registrada com sucesso!');
-      this.salvando.set(false);
-      this.dialogRef.close(true);
-    };
-
-    const onError = () => {
-      this.salvando.set(false);
-      this.toastService.showError('Erro', 'Não foi possível salvar a manutenção');
-    };
+    const sucesso = () => this.finalizarComSucesso('Manutenção registrada com sucesso!');
+    const erro = () => this.finalizarComErro('Não foi possível salvar a manutenção');
 
     if (this.tipoAtivo() === 'VEICULO') {
       this.manutencaoService
         .salvar({ ...base, veiculoId: this.ativoId()!, kmAtual: this.kmAtualRaw() ?? undefined })
-        .subscribe({ next: onSuccess, error: onError });
+        .subscribe({ next: sucesso, error: erro });
     } else {
       this.manutencaoEquipamentoService
         .salvar({ ...base, equipamentoId: this.ativoId()! })
-        .subscribe({ next: onSuccess, error: onError });
+        .subscribe({ next: sucesso, error: erro });
     }
+  }
+
+  private salvarParcelado(valor: number, negocioId: number | null, safraId: number | null, projetoId: number | null): void {
+    const n = this.numeroParcelas();
+    if (n < this.minParcelas()) {
+      this.toastService.showError(
+        'Erro',
+        this.modoPagamento() === 'PARCELADO' ? 'O parcelamento exige ao menos 2 parcelas' : 'Informe o número de parcelas',
+      );
+      return;
+    }
+
+    // Com dia de vencimento do fornecedor, o backend calcula as datas
+    let primeiraDataVencimento: string | undefined;
+    if (this.exigeDataVencimento()) {
+      const data = this.form.value.primeiraDataVencimento;
+      if (!data) {
+        this.toastService.showError('Erro', 'Informe o vencimento da 1ª parcela');
+        return;
+      }
+      primeiraDataVencimento = this.formatarDataIso(data);
+    }
+
+    this.salvando.set(true);
+
+    const request = {
+      fazendaId: this.context.fazendaId,
+      veiculoId: this.tipoAtivo() === 'VEICULO' ? this.ativoId()! : undefined,
+      equipamentoId: this.tipoAtivo() === 'EQUIPAMENTO' ? this.ativoId()! : undefined,
+      tipo: this.tipoSelecionado(),
+      descricao: this.form.value.descricao || undefined,
+      kmAtual: this.tipoAtivo() === 'VEICULO' ? (this.kmAtualRaw() ?? undefined) : undefined,
+      observacao: this.form.value.observacao || undefined,
+      fornecedorId: this.modoPagamento() === 'FORNECEDOR' ? this.fornecedorId()! : undefined,
+      negocioId: negocioId ?? undefined,
+      safraId: safraId ?? undefined,
+      projetoId: projetoId ?? undefined,
+      primeiraDataVencimento,
+      valoresParcelas: this.calcularValoresParcelas(valor, n),
+    };
+
+    this.manutencaoParceladaService.salvar(request).subscribe({
+      next: () => this.finalizarComSucesso('Manutenção registrada com sucesso!'),
+      error: () => this.finalizarComErro('Não foi possível salvar a manutenção'),
+    });
+  }
+
+  private finalizarComSucesso(mensagem: string): void {
+    this.toastService.showSuccess('Sucesso', mensagem);
+    this.salvando.set(false);
+    this.dialogRef.close(true);
+  }
+
+  private finalizarComErro(mensagem: string): void {
+    this.salvando.set(false);
+    this.toastService.showError('Erro', mensagem);
+  }
+
+  // Data local (toISOString converte para UTC e pode virar o dia seguinte à noite)
+  private formatarDataIso(data: Date): string {
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${data.getFullYear()}-${mes}-${dia}`;
+  }
+
+  private calcularValoresParcelas(total: number, n: number): number[] {
+    const valorBase = Math.floor((total / n) * 100) / 100;
+    const valores = new Array(n).fill(valorBase);
+    const somaBase = valorBase * n;
+    const resto = Math.round((total - somaBase) * 100) / 100;
+    valores[n - 1] = Math.round((valores[n - 1] + resto) * 100) / 100;
+    return valores;
   }
 }

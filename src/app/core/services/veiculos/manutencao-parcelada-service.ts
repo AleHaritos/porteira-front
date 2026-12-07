@@ -12,11 +12,11 @@ export interface ManutencaoParceladaRequest {
   descricao?: string;
   kmAtual?: number;
   observacao?: string;
-  fornecedorId: number;
+  fornecedorId?: number;
   negocioId?: number;
   safraId?: number;
   projetoId?: number;
-  primeiraDataVencimento: string;
+  primeiraDataVencimento?: string;
   valoresParcelas: number[];
 }
 
@@ -30,7 +30,7 @@ export interface IManutencaoParcelada {
   descricao?: string;
   valorTotal: number;
   numeroParcelas: number;
-  fornecedorNome: string;
+  fornecedorNome?: string;
   vinculoNome?: string;
   observacao?: string;
 }

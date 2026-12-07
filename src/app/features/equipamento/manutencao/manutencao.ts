@@ -254,7 +254,8 @@ export class Manutencao implements OnInit {
     return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
-  formatarPagamento(forma: string): string {
-    return forma === 'A_VISTA' ? 'À vista' : 'Fornecedor (fiado)';
+  formatarPagamento(registro: IManutencao | IManutencaoEquipamento): string {
+    if (registro.origem === 'PARCELA' && !registro.fornecedorNome) return 'Parcelado';
+    return registro.formaPagamento === 'A_VISTA' ? 'À vista' : 'Fornecedor (fiado)';
   }
 }

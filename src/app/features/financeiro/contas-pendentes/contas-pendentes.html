@@ -64,7 +64,7 @@
         </thead>
 
         <tbody hlmTBody>
-          @for (parcela of parcelas(); track parcela.id) {
+          @for (parcela of parcelas(); track parcela.origem + '-' + parcela.id) {
           <tr hlmTr class="fazenda-table__row">
             <td hlmTd>{{ parcela.dataVencimento | date: 'dd/MM/yyyy' }}</td>
             <td hlmTd>

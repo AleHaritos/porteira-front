@@ -2,10 +2,6 @@
   <div class="manutencao-page__header">
     <h1 class="manutencao-page__titulo">Manutenção</h1>
     <div class="manutencao-page__btns-header">
-      <button hlmBtn variant="outline" class="manutencao-page__btn-parcelada" (click)="abrirManutencaoParcelada()">
-        <ng-icon hlm name="lucideCalendarClock" size="16" />
-        Manutenção Parcelada
-      </button>
       <button hlmBtn class="manutencao-page__btn-novo" (click)="abrirNovaManutencao()">
         <ng-icon hlm name="lucidePlus" size="16" />
         Nova Manutenção
@@ -84,7 +80,7 @@
             }
           </td>
           <td hlmTd>{{ formatarValor(r.valor) }}</td>
-          <td hlmTd>{{ formatarPagamento(r.formaPagamento) }}{{ r.fornecedorNome ? ' - ' + r.fornecedorNome : '' }}</td>
+        <td hlmTd>{{ formatarPagamento(r) }}{{ r.fornecedorNome ? ' - ' + r.fornecedorNome : '' }}</td>
           <td hlmTd>{{ r.vinculoNome || '-' }}</td>
           <td hlmTd class="text-right pr-3">
             @if (r.origem !== 'PARCELA') {
@@ -116,7 +112,7 @@
             }
           </td>
           <td hlmTd>{{ formatarValor(r.valor) }}</td>
-          <td hlmTd>{{ formatarPagamento(r.formaPagamento) }}{{ r.fornecedorNome ? ' - ' + r.fornecedorNome : '' }}</td>
+         <td hlmTd>{{ formatarPagamento(r) }}{{ r.fornecedorNome ? ' - ' + r.fornecedorNome : '' }}</td>
           <td hlmTd>{{ r.vinculoNome || '-' }}</td>
           <td hlmTd class="text-right pr-3">
             @if (r.origem !== 'PARCELA') {

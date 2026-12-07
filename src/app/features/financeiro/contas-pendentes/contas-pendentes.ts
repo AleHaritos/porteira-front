@@ -9,8 +9,10 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmPaginationImports } from '@spartan-ng/helm/pagination';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTableImports } from '@spartan-ng/helm/table';
+import { Observable } from 'rxjs';
 import { TruncarPipe } from '../../../shared/pipes/TruncarPipe';
 import { ContasPendentesService } from '../../../core/services/contas-pendentes-service';
+import { ManutencaoParceladaService } from '../../../core/services/veiculos/manutencao-parcelada-service';
 import { ToastService } from '../../../core/services/toast-service';
 import { IParcelaContaPendente, StatusParcela } from '../../../shared/interfaces/IContaPendente';
 import { TipoTransacao } from '../../../shared/interfaces/ITransacao';
@@ -37,6 +39,7 @@ import { NovaContaPendente } from '../nova-conta-pendente/nova-conta-pendente';
 export class ContasPendentes implements OnInit {
   private route = inject(ActivatedRoute);
   private contasPendentesService = inject(ContasPendentesService);
+  private manutencaoParceladaService = inject(ManutencaoParceladaService);
   private dialogService = inject(HlmDialogService);
   private toastService = inject(ToastService);
 
@@ -182,7 +185,13 @@ export class ContasPendentes implements OnInit {
 
     dialogRef.closed$.subscribe((confirmado) => {
       if (confirmado) {
-        this.contasPendentesService.darBaixa(parcela.id).subscribe({
+        // Parcela de manutenção usa a baixa da própria manutenção; as demais, a de conta pendente
+        const baixa$: Observable<unknown> =
+          parcela.origem === 'MANUTENCAO'
+            ? this.manutencaoParceladaService.darBaixa(parcela.id, null)
+            : this.contasPendentesService.darBaixa(parcela.id);
+
+        baixa$.subscribe({
           next: () => {
             this.toastService.showSuccess('Sucesso', `Parcela ${parcela.tipo === 'RECEITA' ? 'recebida' : 'paga'} com sucesso!`);
             this.carregar();
@@ -212,7 +221,7 @@ export class ContasPendentes implements OnInit {
   }
 
   vinculo(parcela: IParcelaContaPendente): string {
-    return parcela.negocioNome ?? parcela.safraNome ?? '-';
+    return parcela.negocioNome ?? parcela.safraNome ?? parcela.projetoNome ?? '-';
   }
 
   valorClasse(tipo: string): string {
