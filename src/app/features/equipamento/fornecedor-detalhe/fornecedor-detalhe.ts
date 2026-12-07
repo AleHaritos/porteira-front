@@ -48,8 +48,8 @@ export class FornecedorDetalhe implements OnInit {
   carregando = signal(false);
   filtroStatus = signal<StatusDebito>('PENDENTE');
 
-  dataInicioControl = new FormControl<Date | null>(this.primeiroDiaDoMes());
-  dataFimControl = new FormControl<Date | null>(new Date());
+  dataInicioControl = new FormControl<Date | null>(null);
+  dataFimControl = new FormControl<Date | null>(null);
 
   selecionados = signal<Map<string, IFornecedorDebito>>(new Map());
 
@@ -96,18 +96,31 @@ export class FornecedorDetalhe implements OnInit {
     return new Date(hoje.getFullYear(), hoje.getMonth(), 1);
   }
 
+  private formatarDataIso(data: Date | null): string {
+    if (!data) return '';
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  }
+
   ngOnInit(): void {
     this.fazendaId = Number(this.route.parent?.snapshot.paramMap.get('id'));
     this.fornecedorId = Number(this.route.snapshot.paramMap.get('fornecedorId'));
 
-    this.fornecedorService.buscarPorId(this.fornecedorId).subscribe({
-      next: (fornecedor) => this.fornecedor.set(fornecedor),
-    });
+    this.carregarFornecedor();
 
     this.dataInicioControl.valueChanges.subscribe(() => this.onFiltroDataChange());
     this.dataFimControl.valueChanges.subscribe(() => this.onFiltroDataChange());
 
     this.carregar();
+  }
+
+  // Recarrega os dados do fornecedor (inclui o saldo devedor exibido no cabeçalho)
+  private carregarFornecedor(): void {
+    this.fornecedorService.buscarPorId(this.fornecedorId).subscribe({
+      next: (fornecedor) => this.fornecedor.set(fornecedor),
+    });
   }
 
   onFiltroStatusChange(status: StatusDebito): void {
@@ -126,8 +139,8 @@ export class FornecedorDetalhe implements OnInit {
   carregar(): void {
     this.carregando.set(true);
 
-    const dataInicio = this.dataInicioControl.value?.toISOString().split('T')[0] ?? '';
-    const dataFim = this.dataFimControl.value?.toISOString().split('T')[0] ?? '';
+    const dataInicio = this.formatarDataIso(this.dataInicioControl.value);
+    const dataFim = this.formatarDataIso(this.dataFimControl.value);
 
     this.fornecedorDebitoService
       .listarPorFornecedorEStatus(this.fornecedorId, this.filtroStatus(), dataInicio, dataFim, this.paginaAtual(), TAMANHO_PAGINA)
@@ -183,6 +196,7 @@ export class FornecedorDetalhe implements OnInit {
 
     dialogRef.closed$.subscribe((sucesso) => {
       if (sucesso) {
+        this.carregarFornecedor();
         this.carregar();
       }
     });
@@ -203,6 +217,7 @@ export class FornecedorDetalhe implements OnInit {
     dialogRef.closed$.subscribe((sucesso) => {
       if (sucesso) {
         this.toastService.showSuccess('Sucesso', 'Pagamento registrado com sucesso');
+        this.carregarFornecedor();
         this.carregar();
       }
     });
@@ -220,6 +235,7 @@ export class FornecedorDetalhe implements OnInit {
     dialogRef.closed$.subscribe((sucesso) => {
       if (sucesso) {
         this.limparSelecao();
+        this.carregarFornecedor();
         this.carregar();
       }
     });

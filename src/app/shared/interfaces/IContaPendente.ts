@@ -1,6 +1,7 @@
 import { TipoTransacao } from './ITransacao';
 
 export type StatusParcela = 'PENDENTE' | 'BAIXADO';
+export type OrigemParcela = 'CONTA' | 'MANUTENCAO';
 
 export interface IParcelaContaPendente {
   id: number;
@@ -15,6 +16,8 @@ export interface IParcelaContaPendente {
   descricao: string | null;
   negocioNome: string | null;
   safraNome: string | null;
+  projetoNome: string | null;
+  origem: OrigemParcela;
 }
 
 export interface ContaPendenteRequest {

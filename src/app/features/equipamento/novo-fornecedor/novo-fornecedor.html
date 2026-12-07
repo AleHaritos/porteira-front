@@ -22,6 +22,27 @@
   </div>
 
   <div class="novo-fornecedor__campo">
+    <label hlmLabel>Dia de vencimento</label>
+    <input
+      hlmInput
+      type="number"
+      min="1"
+      [max]="DIA_VENCIMENTO_MAX"
+      step="1"
+      formControlName="diaVencimento"
+      placeholder="Ex: 10"
+      class="w-full"
+    />
+    @if (form.controls.diaVencimento.touched && form.controls.diaVencimento.invalid) {
+      <span class="novo-fornecedor__erro">Informe um dia inteiro entre 1 e {{ DIA_VENCIMENTO_MAX }}</span>
+    } @else {
+      <span class="novo-fornecedor__dica">
+        As parcelas vencerão sempre neste dia do mês
+      </span>
+    }
+  </div>
+
+  <div class="novo-fornecedor__campo">
     <label hlmLabel>Observação</label>
     <textarea hlmInput formControlName="observacao" rows="3" class="w-full"></textarea>
   </div>

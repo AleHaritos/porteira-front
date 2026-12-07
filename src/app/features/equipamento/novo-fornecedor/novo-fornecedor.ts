@@ -28,11 +28,18 @@ export class NovoFornecedor {
   private fornecedorService = inject(FornecedorService);
   private toastService = inject(ToastService);
 
+  readonly DIA_VENCIMENTO_MAX = 28;
+
   salvando = signal(false);
 
   form = this.fb.group({
     nome: ['', Validators.required],
     especialidade: [''],
+    diaVencimento: this.fb.control<number | null>(null, [
+      Validators.min(1),
+      Validators.max(this.DIA_VENCIMENTO_MAX),
+      Validators.pattern(/^\d+$/),
+    ]),
     observacao: [''],
   });
 
@@ -45,6 +52,7 @@ export class NovoFornecedor {
     this.fornecedorService.salvar({
       nome: this.form.value.nome!,
       especialidade: this.form.value.especialidade ?? undefined,
+      diaVencimento: this.form.value.diaVencimento ?? undefined,
       observacao: this.form.value.observacao ?? undefined,
       fazendaId: this.context.fazendaId,
     }).subscribe({

@@ -53,26 +53,6 @@
       </hlm-select>
     </div>
 
-    <div class="nova-manutencao__campo">
-      <label hlmLabel for="data">Data</label>
-      <hlm-date-picker formControlName="data" [maxDate]="maxDate" class="w-full">
-        <hlm-date-picker-trigger buttonId="data" class="w-full">Selecionar data</hlm-date-picker-trigger>
-      </hlm-date-picker>
-    </div>
-  </div>
-
-  <div class="nova-manutencao__campo">
-    <label hlmLabel for="descricao">Descrição</label>
-    <input hlmInput id="descricao" formControlName="descricao" placeholder="Ex: Troca de pneus dianteiros" />
-  </div>
-
-  <div class="nova-manutencao__linha">
-    <div class="nova-manutencao__campo">
-      <label hlmLabel for="valor">Valor</label>
-      <input hlmInput id="valor" [value]="formatarMoedaDisplay(valorRaw())"
-        (input)="onValorInput($any($event.target).value)" placeholder="R$ 0,00" />
-    </div>
-
     @if (tipoAtivo() === 'VEICULO') {
     <div class="nova-manutencao__campo">
       <label hlmLabel for="kmAtual">Km Atual</label>
@@ -82,22 +62,32 @@
     }
   </div>
 
+  <div class="nova-manutencao__campo">
+    <label hlmLabel for="descricao">Descrição</label>
+    <input hlmInput id="descricao" formControlName="descricao" placeholder="Ex: Troca de pneus dianteiros" />
+  </div>
+
   <div class="nova-manutencao__secao">
     <label hlmLabel>Forma de Pagamento</label>
     <div class="nova-manutencao__toggle">
-      <button type="button" [class.ativo]="formaPagamento() === 'A_VISTA'" (click)="onFormaPagamentoChange('A_VISTA')">
+      <button type="button" [class.ativo]="modoPagamento() === 'A_VISTA'" (click)="onModoPagamentoChange('A_VISTA')">
         <ng-icon name="lucideBanknote" size="16" />
         À Vista
       </button>
-      <button type="button" [class.ativo]="formaPagamento() === 'FORNECEDOR_CREDENCIADO'"
-        (click)="onFormaPagamentoChange('FORNECEDOR_CREDENCIADO')">
+      <button type="button" [class.ativo]="modoPagamento() === 'PARCELADO'"
+        (click)="onModoPagamentoChange('PARCELADO')">
+        <ng-icon name="lucideCalendarClock" size="16" />
+        Parcelado
+      </button>
+      <button type="button" [class.ativo]="modoPagamento() === 'FORNECEDOR'"
+        (click)="onModoPagamentoChange('FORNECEDOR')">
         <ng-icon name="lucideHandshake" size="16" />
-        Fornecedor Credenciado
+        Fornecedor
       </button>
     </div>
   </div>
 
-  @if (formaPagamento() === 'FORNECEDOR_CREDENCIADO') {
+  @if (modoPagamento() === 'FORNECEDOR') {
   <div class="nova-manutencao__campo">
     <label hlmLabel for="fornecedor">Fornecedor</label>
     <hlm-select [value]="fornecedorId()" (valueChange)="onFornecedorIdChange($event)"
@@ -111,7 +101,55 @@
         }
       </hlm-select-content>
     </hlm-select>
+    @if (usaDiaDoFornecedor()) {
+    <span class="nova-manutencao__dica">
+      Vence todo dia {{ diaVencimentoFornecedor() }} · 1ª parcela em {{ formatarData(proximoVencimento()) }}
+    </span>
+    } @else if (fornecedorSemDia()) {
+    <span class="nova-manutencao__aviso">
+      Este fornecedor não tem dia de vencimento cadastrado. Informe a data da 1ª parcela.
+    </span>
+    }
   </div>
+  }
+
+  @if (modoPagamento() === 'A_VISTA') {
+  <div class="nova-manutencao__campo">
+    <label hlmLabel for="data">Data</label>
+    <hlm-date-picker formControlName="data" [maxDate]="maxDate" class="w-full">
+      <hlm-date-picker-trigger buttonId="data" class="w-full">Selecionar data</hlm-date-picker-trigger>
+    </hlm-date-picker>
+  </div>
+  } @else if (exigeDataVencimento()) {
+  <div class="nova-manutencao__campo">
+    <label hlmLabel for="primeiraDataVencimento">Vencimento da 1ª Parcela</label>
+    <hlm-date-picker formControlName="primeiraDataVencimento" class="w-full">
+      <hlm-date-picker-trigger buttonId="primeiraDataVencimento" class="w-full">Selecionar data</hlm-date-picker-trigger>
+    </hlm-date-picker>
+  </div>
+  }
+
+  <div class="nova-manutencao__linha">
+    <div class="nova-manutencao__campo">
+      <label hlmLabel for="valor">{{ modoPagamento() === 'A_VISTA' ? 'Valor' : 'Valor Total' }}</label>
+      <input hlmInput id="valor" [value]="formatarMoedaDisplay(valorRaw())"
+        (input)="onValorInput($any($event.target).value)" placeholder="R$ 0,00" />
+    </div>
+
+    @if (modoPagamento() !== 'A_VISTA') {
+    <div class="nova-manutencao__campo">
+      <label hlmLabel for="numeroParcelas">Número de Parcelas</label>
+      <input hlmInput id="numeroParcelas" type="number" [attr.min]="minParcelas()" max="60"
+        [value]="numeroParcelas() || ''" (input)="onNumeroParcelasInput($any($event.target).value)"
+        (blur)="onNumeroParcelasBlur()" />
+    </div>
+    }
+  </div>
+
+  @if (modoPagamento() !== 'A_VISTA' && valorRaw() && numeroParcelas() > 1) {
+  <p class="nova-manutencao__resumo">
+    {{ numeroParcelas() }}x de {{ formatarMoedaDisplay(valorParcela()) }}
+  </p>
   }
 
   <div class="nova-manutencao__secao">
