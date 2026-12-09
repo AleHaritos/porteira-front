@@ -1,0 +1,117 @@
+<hlm-dialog-header>
+  <h3 hlmDialogTitle>{{ custoFixo ? 'Editar Custo Fixo' : 'Novo Custo Fixo' }}</h3>
+  <p hlmDialogDescription>
+    Todo mês será criada uma conta a pagar com este valor, vencendo no dia escolhido
+  </p>
+</hlm-dialog-header>
+
+<form [formGroup]="form" class="novo-custo-fixo__form">
+  <div class="novo-custo-fixo__campo">
+    <label hlmLabel for="nome">Nome</label>
+    <input hlmInput id="nome" formControlName="nome" placeholder="Ex: Energia elétrica" class="w-full" />
+  </div>
+
+  <div class="novo-custo-fixo__linha">
+    <div class="novo-custo-fixo__campo">
+      <label hlmLabel for="valorMensal">Valor mensal</label>
+      <input hlmInput id="valorMensal" type="number" min="0.01" step="0.01" formControlName="valorMensal"
+        placeholder="0,00" class="w-full" />
+      @if (form.controls.valorMensal.touched && form.controls.valorMensal.invalid) {
+      <span class="novo-custo-fixo__erro">Informe um valor maior que zero</span>
+      }
+    </div>
+
+    <div class="novo-custo-fixo__campo">
+      <label hlmLabel for="diaVencimento">Dia de vencimento</label>
+      <input hlmInput id="diaVencimento" type="number" min="1" [max]="DIA_VENCIMENTO_MAX" step="1"
+        formControlName="diaVencimento" placeholder="Ex: 10" class="w-full" />
+      @if (form.controls.diaVencimento.touched && form.controls.diaVencimento.invalid) {
+      <span class="novo-custo-fixo__erro">Informe um dia inteiro entre 1 e {{ DIA_VENCIMENTO_MAX }}</span>
+      } @else {
+      <span class="novo-custo-fixo__dica">Dia que existe em todos os meses (1 a {{ DIA_VENCIMENTO_MAX }})</span>
+      }
+    </div>
+  </div>
+
+  <div class="novo-custo-fixo__campo">
+    <label hlmLabel>Vínculo (opcional)</label>
+    <div class="novo-custo-fixo__vinculo-toggle">
+      <button type="button" hlmBtn variant="outline" class="novo-custo-fixo__toggle-btn cursor-pointer"
+        [class.novo-custo-fixo__toggle-btn--ativo]="vinculo() === 'NENHUM'" (click)="onVinculoChange('NENHUM')">
+        Sem vínculo
+      </button>
+      <button type="button" hlmBtn variant="outline" class="novo-custo-fixo__toggle-btn cursor-pointer"
+        [class.novo-custo-fixo__toggle-btn--ativo]="vinculo() === 'NEGOCIO'" (click)="onVinculoChange('NEGOCIO')">
+        Negócio
+      </button>
+      <button type="button" hlmBtn variant="outline" class="novo-custo-fixo__toggle-btn cursor-pointer"
+        [class.novo-custo-fixo__toggle-btn--ativo]="vinculo() === 'SAFRA'" (click)="onVinculoChange('SAFRA')">
+        Safra
+      </button>
+      <button type="button" hlmBtn variant="outline" class="novo-custo-fixo__toggle-btn cursor-pointer"
+        [class.novo-custo-fixo__toggle-btn--ativo]="vinculo() === 'PROJETO'" (click)="onVinculoChange('PROJETO')">
+        Projeto
+      </button>
+    </div>
+  </div>
+
+  @if (vinculo() === 'NEGOCIO') {
+  <div class="novo-custo-fixo__campo">
+    <label hlmLabel>Negócio</label>
+    <hlm-select [value]="negocioSelecionado()" (valueChange)="onNegocioChange($event)"
+      [itemToString]="itemToStringNegocio" class="w-full">
+      <hlm-select-trigger class="w-full">
+        <hlm-select-value />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (negocio of negocios(); track negocio.id) {
+        <hlm-select-item [value]="negocio.id">{{ negocio.nome }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+  </div>
+  } @else if (vinculo() === 'SAFRA') {
+  <div class="novo-custo-fixo__campo">
+    <label hlmLabel>Safra</label>
+    <hlm-select [value]="safraSelecionada()" (valueChange)="onSafraChange($event)"
+      [itemToString]="itemToStringSafra" class="w-full">
+      <hlm-select-trigger class="w-full">
+        <hlm-select-value />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (safra of safras(); track safra.id) {
+        <hlm-select-item [value]="safra.id">{{ safra.nome }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+  </div>
+  } @else if (vinculo() === 'PROJETO') {
+  <div class="novo-custo-fixo__campo">
+    <label hlmLabel>Projeto</label>
+    <hlm-select [value]="projetoSelecionado()" (valueChange)="onProjetoChange($event)"
+      [itemToString]="itemToStringProjeto" class="w-full">
+      <hlm-select-trigger class="w-full">
+        <hlm-select-value />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (projeto of projetos(); track projeto.id) {
+        <hlm-select-item [value]="projeto.id">{{ projeto.nome }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+  </div>
+  }
+
+  <div class="novo-custo-fixo__campo">
+    <label hlmLabel for="observacao">Observação</label>
+    <textarea hlmTextarea id="observacao" formControlName="observacao" rows="3"></textarea>
+  </div>
+</form>
+
+<hlm-dialog-footer>
+  <button hlmBtn variant="outline" type="button" class="cursor-pointer" (click)="cancelar()">Cancelar</button>
+  <button hlmBtn class="novo-custo-fixo__btn-salvar cursor-pointer" type="button" [disabled]="salvando()"
+    (click)="salvar()">
+    {{ salvando() ? 'Salvando...' : 'Salvar' }}
+  </button>
+</hlm-dialog-footer>

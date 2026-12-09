@@ -1,0 +1,92 @@
+<div class="lancamento">
+  <div class="lancamento__header">
+    <h3 class="lancamento__titulo">Lançamentos</h3>
+    <p class="lancamento__subtitulo">Escolha o tipo de lançamento que você quer registrar</p>
+  </div>
+
+  <div class="lancamento__cards">
+    <button type="button" class="lancamento__card cursor-pointer" (click)="abrirNovaTransacao()">
+      <span class="lancamento__card-icone lancamento__card-icone--transacao">
+        <ng-icon name="lucideArrowLeftRight" size="22" />
+      </span>
+      <span class="lancamento__card-texto">
+        <strong class="lancamento__card-titulo">Nova Transação</strong>
+        <span class="lancamento__card-descricao">Registre uma receita ou um gasto que já aconteceu.</span>
+      </span>
+      <ng-icon name="lucidePlus" size="18" class="lancamento__card-plus" />
+    </button>
+
+    <button type="button" class="lancamento__card cursor-pointer" (click)="abrirNovaContaPendente()">
+      <span class="lancamento__card-icone lancamento__card-icone--pendente">
+        <ng-icon name="lucideCalendarClock" size="22" />
+      </span>
+      <span class="lancamento__card-texto">
+        <strong class="lancamento__card-titulo">Nova Conta Pendente</strong>
+        <span class="lancamento__card-descricao">Lance uma conta a pagar ou a receber, em uma ou mais parcelas.</span>
+      </span>
+      <ng-icon name="lucidePlus" size="18" class="lancamento__card-plus" />
+    </button>
+  </div>
+
+  <div class="lancamento__listas">
+    <div class="lancamento__lista-card">
+      <div class="lancamento__lista-header">
+        <h4 class="lancamento__lista-titulo">Últimas transações</h4>
+        <p class="lancamento__lista-subtitulo">As 5 mais recentes</p>
+      </div>
+
+      <ul class="lancamento__lista">
+        @for (parcela of proximosVencimentos(); track parcela.origem + '-' + parcela.id + '-' + (parcela.competencia ??
+        '') + '-' + parcela.status) {
+        <li class="lancamento__item">
+          <div class="lancamento__item-info">
+            <span class="lancamento__item-data">
+              {{ parcela.dataVencimento | date: 'dd/MM/yyyy' }} · {{ tipoPendenteLabel(parcela.tipo) }}
+            </span>
+            <span class="lancamento__item-descricao" [title]="parcela.descricao || ''">
+              {{ (parcela.descricao | truncar: 30) || '-' }}
+              @if (parcela.origem === 'FORNECEDOR') {
+              ({{ parcela.quantidadeItens }} {{ parcela.quantidadeItens === 1 ? 'item' : 'itens' }})
+              } @else {
+              ({{ parcela.numeroParcela }}/{{ parcela.totalParcelas }})
+              }
+            </span>
+          </div>
+          <span class="lancamento__item-valor" [ngClass]="valorClasse(parcela.tipo)">
+            {{ formatarValor(parcela.valor) }}
+          </span>
+        </li>
+        } @empty {
+        <li class="lancamento__vazio">Nenhuma transação registrada ainda</li>
+        }
+      </ul>
+    </div>
+
+    <div class="lancamento__lista-card">
+      <div class="lancamento__lista-header">
+        <h4 class="lancamento__lista-titulo">Próximos vencimentos</h4>
+        <p class="lancamento__lista-subtitulo">{{ totalPendentes() }} pendente(s)</p>
+      </div>
+
+      <ul class="lancamento__lista">
+        @for (parcela of proximosVencimentos(); track parcela.origem + '-' + parcela.id) {
+        <li class="lancamento__item">
+          <div class="lancamento__item-info">
+            <span class="lancamento__item-data">
+              {{ parcela.dataVencimento | date: 'dd/MM/yyyy' }} · {{ tipoPendenteLabel(parcela.tipo) }}
+            </span>
+            <span class="lancamento__item-descricao" [title]="parcela.descricao || ''">
+              {{ (parcela.descricao | truncar: 30) || '-' }} ({{ parcela.numeroParcela }}/{{ parcela.totalParcelas }})
+            </span>
+          </div>
+          <span class="lancamento__item-valor" [ngClass]="valorClasse(parcela.tipo)">
+            {{ formatarValor(parcela.valor) }}
+          </span>
+        </li>
+        } @empty {
+        <li class="lancamento__vazio">Nenhuma conta pendente</li>
+        }
+      </ul>
+    </div>
+  </div>
+</div>

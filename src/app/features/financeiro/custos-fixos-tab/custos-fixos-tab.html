@@ -1,0 +1,116 @@
+<div class="custos-fixos-tab">
+  <div class="custos-fixos-tab__header">
+    <div>
+      <h3 class="custos-fixos-tab__titulo">Custos Fixos</h3>
+      <p class="custos-fixos-tab__subtitulo">
+        Cada custo ativo gera uma conta em Contas Pendentes todo mês, no dia de vencimento
+      </p>
+    </div>
+
+    <button hlmBtn class="custos-fixos-tab__btn-novo cursor-pointer" (click)="abrirNovo()">
+      <ng-icon name="lucidePlus" size="16" />
+      Novo Custo Fixo
+    </button>
+  </div>
+
+  <div class="custos-fixos-tab__filtros">
+    <div class="custos-fixos-tab__filtro-campo">
+      <label hlmLabel>Status</label>
+      <hlm-select [value]="statusFiltro()" (valueChange)="onStatusFiltroChange($event)"
+        [itemToString]="itemToStringStatusFiltro" class="custos-fixos-tab__select">
+        <hlm-select-trigger class="w-full">
+          <hlm-select-value />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (opcao of statusFiltroOptions; track opcao.value) {
+          <hlm-select-item [value]="opcao.value">{{ opcao.label }}</hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+  </div>
+
+  <div class="custos-fixos-tab__tabela">
+    <table hlmTable>
+      <thead>
+        <tr hlmTr class="custos-fixos-tab__head-row">
+          <th hlmTh>Nome</th>
+          <th hlmTh>Vínculo</th>
+          <th hlmTh>Valor mensal</th>
+          <th hlmTh>Vencimento</th>
+          <th hlmTh>Status</th>
+          <th hlmTh class="w-[100px] text-right pr-7">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (custo of custos(); track custo.id) {
+        <tr hlmTr class="custos-fixos-tab__row" [class.custos-fixos-tab__row--inativo]="!custo.ativo">
+          <td hlmTd class="custos-fixos-tab__nome" [title]="custo.observacao || ''">{{ custo.nome }}</td>
+          <td hlmTd>{{ vinculo(custo) }}</td>
+          <td hlmTd>
+            <span class="custos-fixos-tab__valor">{{ formatarValor(custo.valorMensal) }}</span>
+          </td>
+          <td hlmTd>Dia {{ custo.diaVencimento }}</td>
+          <td hlmTd>
+            <span class="custos-fixos-tab__status"
+              [class.custos-fixos-tab__status--ativo]="custo.ativo"
+              [class.custos-fixos-tab__status--inativo]="!custo.ativo">
+              {{ custo.ativo ? 'Ativo' : 'Inativo' }}
+            </span>
+          </td>
+          <td hlmTd class="text-right">
+            <div class="custos-fixos-tab__acoes">
+              <button hlmBtn variant="ghost" size="icon"
+                class="custos-fixos-tab__action-btn custos-fixos-tab__action-btn--editar cursor-pointer"
+                title="Editar" (click)="editar(custo)">
+                <ng-icon name="lucidePencil" size="16" />
+              </button>
+
+              <button hlmBtn variant="ghost" size="icon"
+                class="custos-fixos-tab__action-btn cursor-pointer"
+                [class.custos-fixos-tab__action-btn--desativar]="custo.ativo"
+                [class.custos-fixos-tab__action-btn--ativar]="!custo.ativo"
+                [title]="custo.ativo ? 'Desativar' : 'Reativar'" (click)="alternarStatus(custo)">
+                <ng-icon [name]="custo.ativo ? 'lucidePowerOff' : 'lucidePower'" size="16" />
+              </button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr hlmTr>
+          <td hlmTd colspan="6" class="custos-fixos-tab__empty">
+            @if (carregando()) {
+            Carregando custos fixos...
+            } @else {
+            Nenhum custo fixo encontrado
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (totalPaginas() > 1) {
+    <nav hlmPagination class="custos-fixos-tab__paginacao">
+      <ul hlmPaginationContent>
+        <li hlmPaginationItem>
+          <hlm-pagination-previous iconOnly="true" (click)="irPara(paginaAtual() - 1)" />
+        </li>
+
+        @for (pagina of paginasVisiveis(); track pagina) {
+        <li hlmPaginationItem>
+          <button hlmPaginationLink [isActive]="pagina === paginaAtual()" (click)="irPara(pagina)">
+            {{ pagina + 1 }}
+          </button>
+        </li>
+        }
+
+        <li hlmPaginationItem>
+          <hlm-pagination-next iconOnly="true" (click)="irPara(paginaAtual() + 1)" />
+        </li>
+      </ul>
+    </nav>
+    }
+  </div>
+</div>

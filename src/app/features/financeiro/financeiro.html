@@ -14,6 +14,12 @@
       <button hlmTabsTrigger="pendentes" (click)="selecionarAba('pendentes')" class="cursor-pointer">
         Contas Pendentes
       </button>
+      <button hlmTabsTrigger="lancamento" (click)="selecionarAba('lancamento')" class="cursor-pointer">
+        Lançamento
+      </button>
+      <button hlmTabsTrigger="custosFixos" (click)="selecionarAba('custosFixos')" class="cursor-pointer">
+        Custos Fixos
+      </button>
     </hlm-tabs-list>
 
     <div hlmTabsContent="financeiro" class="financeiro-page__content">
@@ -31,6 +37,18 @@
     <div hlmTabsContent="pendentes" class="financeiro-page__content">
       @if (abaAtiva() === 'pendentes') {
         <app-contas-pendentes />
+      }
+    </div>
+
+    <div hlmTabsContent="lancamento" class="financeiro-page__content">
+      @if (abaAtiva() === 'lancamento' && fazendaId() != null) {
+        <app-lancamento [fazendaId]="fazendaId()!" />
+      }
+    </div>
+
+    <div hlmTabsContent="custosFixos" class="financeiro-page__content">
+      @if (abaAtiva() === 'custosFixos' && fazendaId() != null) {
+        <app-custos-fixos-tab [fazendaId]="fazendaId()!" />
       }
     </div>
   </hlm-tabs>

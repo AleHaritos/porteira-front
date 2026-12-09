@@ -2,7 +2,7 @@ import { Component, Input, OnChanges, OnInit, computed, inject, signal } from '@
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucidePencil, lucideTrash2, lucideTrendingUp, lucideTrendingDown, lucideSearch } from '@ng-icons/lucide';
+import { lucidePencil, lucideTrash2, lucideTrendingUp, lucideTrendingDown, lucideSearch } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
@@ -42,7 +42,7 @@ type VinculoFiltro = 'TODOS' | 'NEGOCIO' | 'SAFRA' | 'PROJETO';
     TruncarPipe,
   ],
   providers: [
-    provideIcons({ lucidePlus, lucidePencil, lucideTrash2, lucideTrendingUp, lucideTrendingDown, lucideSearch }),
+    provideIcons({ lucidePencil, lucideTrash2, lucideTrendingUp, lucideTrendingDown, lucideSearch }),
   ],
   styleUrl: './transacoes-tab.css',
   templateUrl: './transacoes-tab.html',
@@ -232,19 +232,6 @@ export class TransacoesTab implements OnInit, OnChanges {
     if (pagina < 0 || pagina > this.totalPaginas() - 1) return;
     this.paginaAtual.set(pagina);
     this.carregar();
-  }
-
-  abrirNovaTransacao() {
-    if (this.fazendaId == null) return;
-
-    const dialogRef = this.dialogService.open(NovaTransacao, {
-      context: { fazendaId: this.fazendaId },
-      contentClass: 'sm:!max-w-[950px], sm:!min-w-[680px]',
-    });
-
-    dialogRef.closed$.subscribe((criada) => {
-      if (criada) this.carregar();
-    });
   }
 
   editar(transacao: ITransacao) {
