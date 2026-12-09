@@ -1,0 +1,738 @@
+.vendas {
+  --header: #0b3633;
+  --texto: #18231f;
+  --suave: #55645f;
+  --verde: #17694f;
+  --verde-escuro: #0f3b34;
+  --verde-vivo: #35c77b;
+  --cinza: #f4f6f5;
+  --borda: #e1e8e4;
+
+  font-family: Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--texto);
+  background: #ffffff;
+  min-height: 100vh;
+}
+
+.vendas img {
+  max-width: 100%;
+  display: block;
+}
+
+.vendas a {
+  text-decoration: none;
+}
+
+.vendas section[id] {
+  scroll-margin-top: 72px;
+}
+
+/* ---------- contêineres ---------- */
+
+.vendas__container {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.vendas__container--largo {
+  max-width: 1200px;
+}
+
+.vendas__container--abas {
+  max-width: 1060px;
+}
+
+.vendas__container--medio {
+  max-width: 980px;
+}
+
+.vendas__container--texto {
+  max-width: 840px;
+}
+
+.vendas__container--faq {
+  max-width: 800px;
+}
+
+/* ---------- botões ---------- */
+
+.vendas__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.95rem 1.7rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1rem;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.vendas__btn:hover {
+  transform: translateY(-1px);
+}
+
+.vendas__btn--primario {
+  background: var(--verde);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(23, 105, 79, 0.35);
+}
+
+.vendas__btn--primario:hover {
+  background: #11553f;
+}
+
+.vendas__btn--contorno {
+  background: #ffffff;
+  color: var(--verde);
+  border-color: var(--verde);
+}
+
+.vendas__btn--contorno:hover {
+  background: #eef6f2;
+}
+
+.vendas__btn--branco {
+  background: #ffffff;
+  color: var(--verde-escuro);
+}
+
+.vendas__btn--contorno-branco {
+  background: transparent;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.vendas__btn--contorno-branco:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* botão "Entrar no sistema" em destaque */
+.vendas__btn-entrar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1.4rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4bdc90, #2bb673);
+  color: #062b26;
+  font-weight: 800;
+  font-size: 0.97rem;
+  white-space: nowrap;
+  box-shadow: 0 0 0 4px rgba(75, 220, 144, 0.22), 0 8px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.vendas__btn-entrar:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 6px rgba(75, 220, 144, 0.3), 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- cabeçalho ---------- */
+
+.vendas__header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--header);
+}
+
+.vendas__header-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 76px;
+}
+
+.vendas__marca-img {
+  height: 92px;
+  width: auto;
+}
+
+@media (max-width: 600px) {
+  .vendas__header-conteudo {
+    min-height: 74px;
+  }
+
+  .vendas__marca-img {
+    height: 54px;
+  }
+}
+
+/* ---------- apresentação ---------- */
+
+.vendas__hero {
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 78%, rgba(47, 158, 88, 0.13), transparent 70%),
+    #f8faf9;
+  padding: 4rem 0 5rem;
+}
+
+.vendas__hero-conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.vendas__eyebrow {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+.vendas__titulo {
+  margin: 1.5rem 0 1.75rem;
+  font-size: clamp(2.5rem, 6.3vw, 5.6rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  color: var(--texto);
+}
+
+.vendas__titulo-verde {
+  color: var(--verde);
+}
+
+.vendas__subtitulo {
+  max-width: 460px;
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.vendas__lead {
+  max-width: 470px;
+  margin-top: 0.9rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--suave);
+}
+
+.vendas__lead strong {
+  color: #3d4c47;
+}
+
+.vendas__hero-img {
+  width: 100%;
+  max-width: 580px;
+  margin-top: 2.75rem;
+}
+
+.vendas__hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 2.25rem;
+}
+
+/* ---------- seções ---------- */
+
+.vendas__secao {
+  padding: 5rem 0;
+}
+
+.vendas__secao--cinza {
+  background: var(--cinza);
+}
+
+.vendas__h2 {
+  font-size: clamp(2rem, 4.2vw, 3.6rem);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.vendas__h2--centro {
+  text-align: center;
+}
+
+.vendas__secao-subtitulo {
+  margin: 1rem 0 2.5rem;
+  text-align: center;
+  font-size: 1.05rem;
+  color: var(--suave);
+}
+
+/* conheça por dentro */
+
+.vendas__h2--centro + .vendas__video {
+  margin-top: 2.5rem;
+}
+
+.vendas__video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--verde-escuro);
+  box-shadow: 0 24px 60px rgba(15, 59, 52, 0.18);
+}
+
+.vendas__video-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  transform: scale(1.08);
+  transform-origin: left top;
+}
+
+.vendas__video-camada {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 59, 52, 0.82);
+}
+
+.vendas__video-aviso {
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  background: #0f3b34;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+.vendas__depoimento {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  margin: 1.1rem 0 0;
+  padding: 2.25rem;
+  border-radius: 28px;
+  background: #f2f5f3;
+}
+
+.vendas__avatar {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: #dcefe6;
+  color: var(--verde-escuro);
+  font-size: 2.1rem;
+  font-weight: 800;
+}
+
+.vendas__depoimento-texto {
+  margin: 0;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.vendas__depoimento-autor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--suave);
+}
+
+.vendas__depoimento-autor strong {
+  font-size: 1.05rem;
+  color: var(--texto);
+}
+
+/* cartões do dia a dia */
+
+.vendas__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem;
+}
+
+.vendas__card {
+  padding: 2rem 2rem 2.1rem;
+  border-radius: 28px;
+  background: #ffffff;
+  border: 1px solid var(--borda);
+}
+
+.vendas__card-titulo {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.vendas__card-texto {
+  margin-top: 0.8rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--suave);
+}
+
+/* para quem é */
+
+.vendas__paragrafo {
+  margin-top: 1.1rem;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--suave);
+}
+
+.vendas__paragrafo strong {
+  color: #3d4c47;
+}
+
+.vendas__h2 + .vendas__paragrafo {
+  margin-top: 1.5rem;
+}
+
+.vendas__paragrafo--destaque {
+  font-weight: 700;
+  color: var(--verde);
+}
+
+/* abas de módulos */
+
+.vendas__abas {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 2.5rem;
+  padding: 0.4rem;
+  border-radius: 24px;
+  background: #e8eeeb;
+  border: 1px solid #dbe4df;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.vendas__abas::-webkit-scrollbar {
+  display: none;
+}
+
+.vendas__aba {
+  flex: 1 0 auto;
+  padding: 0.85rem 1.5rem;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--verde-escuro);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vendas__aba:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.vendas__aba--ativa,
+.vendas__aba--ativa:hover {
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 59, 52, 0.12);
+}
+
+.vendas__painel {
+  margin-top: 1.25rem;
+  padding: 3rem;
+  border-radius: 36px;
+  background: #ffffff;
+  border: 1px solid var(--borda);
+}
+
+.vendas__painel-titulo {
+  font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.vendas__painel-texto {
+  max-width: 600px;
+  margin-top: 1rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--suave);
+}
+
+.vendas__painel-imagem {
+  margin-top: 2rem;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  box-shadow: 0 12px 32px rgba(15, 59, 52, 0.08);
+}
+
+.vendas__painel-imagem img {
+  width: 100%;
+  height: auto;
+}
+
+/* benefícios */
+
+.vendas__beneficios-card {
+  padding: 3rem;
+  border-radius: 36px;
+  background: #ecf4ef;
+}
+
+.vendas__beneficios {
+  list-style: none;
+  margin: 1.75rem 0 0;
+  padding: 0;
+}
+
+.vendas__beneficio {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #d3e1d9;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.vendas__beneficio:last-child {
+  border-bottom: 0;
+}
+
+.vendas__beneficio-check {
+  flex-shrink: 0;
+  color: var(--verde);
+}
+
+/* preços */
+
+.vendas__planos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 340px));
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.vendas__plano {
+  position: relative;
+  padding: 2.25rem 1.75rem;
+  text-align: center;
+  border-radius: 28px;
+  background: #ffffff;
+  border: 1px solid var(--borda);
+}
+
+.vendas__plano--destaque {
+  border: 2px solid var(--verde);
+  box-shadow: 0 18px 40px rgba(23, 105, 79, 0.18);
+}
+
+.vendas__plano-selo {
+  position: absolute;
+  top: -0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.3rem 1rem;
+  border-radius: 999px;
+  background: var(--verde);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vendas__plano-nome {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--suave);
+}
+
+.vendas__plano-preco {
+  margin: 0.5rem 0;
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--verde);
+}
+
+.vendas__plano-preco small {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--suave);
+}
+
+.vendas__plano-texto {
+  font-size: 0.92rem;
+  color: var(--suave);
+}
+
+.vendas__planos-acoes {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.25rem;
+}
+
+/* FAQ */
+
+.vendas__faq {
+  margin-top: 2.5rem;
+  padding: 0.5rem 2rem;
+  border-radius: 28px;
+  background: #f7f9f8;
+  border: 1px solid var(--borda);
+}
+
+.vendas__faq-item {
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.vendas__faq-item:last-child {
+  border-bottom: 0;
+}
+
+.vendas__faq-pergunta {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--verde-escuro);
+  cursor: pointer;
+}
+
+.vendas__faq-resposta {
+  margin: 0.9rem 0 0;
+  line-height: 1.6;
+  color: var(--suave);
+}
+
+/* chamada final */
+
+.vendas__cta-final {
+  padding: 5rem 0;
+  background: radial-gradient(ellipse 70% 120% at 50% 0%, #17644f 0%, #0d3733 75%);
+  color: #ffffff;
+}
+
+.vendas__cta-conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  text-align: center;
+}
+
+.vendas__cta-titulo {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.vendas__cta-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.vendas__login-faixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+}
+
+/* rodapé */
+
+.vendas__rodape {
+  padding: 1.5rem 0;
+  background: #0a2b28;
+  color: #bcd3cb;
+  font-size: 0.9rem;
+}
+
+.vendas__rodape-conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.vendas__rodape-links {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.vendas__rodape-links a {
+  color: #bcd3cb;
+}
+
+.vendas__rodape-links a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* ---------- responsivo ---------- */
+
+@media (max-width: 900px) {
+  .vendas__hero {
+    padding: 2.5rem 0 3.5rem;
+  }
+
+  .vendas__secao {
+    padding: 3.25rem 0;
+  }
+
+  .vendas__painel,
+  .vendas__beneficios-card {
+    padding: 1.75rem;
+    border-radius: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .vendas__marca-img {
+    height: 26px;
+  }
+
+  .vendas__btn-entrar {
+    padding: 0.65rem 1rem;
+    font-size: 0.88rem;
+  }
+
+  .vendas__depoimento {
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem;
+  }
+
+  .vendas__faq {
+    padding: 0.25rem 1.1rem;
+  }
+
+  .vendas__btn {
+    width: 100%;
+  }
+
+  .vendas__video-aviso {
+    font-size: 0.9rem;
+    padding: 0.7rem 1.1rem;
+  }
+}

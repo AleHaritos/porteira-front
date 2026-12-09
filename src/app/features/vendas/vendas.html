@@ -1,0 +1,243 @@
+<div class="vendas">
+  <!-- ===== Cabeçalho ===== -->
+  <header class="vendas__header" id="inicio">
+    <div class="vendas__container vendas__header-conteudo">
+      <a class="vendas__marca" href="#inicio" (click)="rolarPara('inicio', $event)">
+        <img src="vendas/marca-transparente.png" alt="Porteira Gestão" class="vendas__marca-img" />
+      </a>
+
+      <a routerLink="/login" class="vendas__btn-entrar">
+        <ng-icon name="lucideLogIn" size="18" />
+        Entrar no sistema
+      </a>
+    </div>
+  </header>
+
+  <!-- ===== Apresentação ===== -->
+  <section class="vendas__hero">
+    <div class="vendas__container vendas__hero-conteudo">
+      <p class="vendas__eyebrow">Feito de produtor para produtor</p>
+
+      <h1 class="vendas__titulo">
+        Da porteira para dentro,<br />
+        <span class="vendas__titulo-verde">tudo em um só lugar.</span>
+      </h1>
+
+      <p class="vendas__subtitulo">Organize suas anotações e registre as despesas do dia a dia.</p>
+      <p class="vendas__lead">
+        Um sistema completo e simples de usar, <strong>feito para o pequeno e médio produtor rural</strong>:
+      </p>
+
+      <img
+        src="vendas/porteira-modulos.png"
+        alt="Tela do Porteira com os ícones de milho, carteira, boi e trator."
+        class="vendas__hero-img"
+      />
+
+      <div class="vendas__hero-acoes">
+        <a routerLink="/login" class="vendas__btn vendas__btn--primario">
+          <ng-icon name="lucideLogIn" size="20" />
+          Entrar no sistema
+        </a>
+        <a href="#oferta" class="vendas__btn vendas__btn--contorno" (click)="rolarPara('oferta', $event)">
+          Testar grátis por 30 dias
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Conheça por dentro ===== -->
+  <section class="vendas__secao" id="por-dentro">
+    <div class="vendas__container vendas__container--medio">
+      <h2 class="vendas__h2 vendas__h2--centro">Conheça o Porteira por dentro</h2>
+
+      <div class="vendas__video">
+        <img src="vendas/financeiro.png" alt="" class="vendas__video-img" />
+        <div class="vendas__video-camada">
+          <span class="vendas__video-aviso">Vídeo demonstrativo em preparação</span>
+        </div>
+      </div>
+
+      <figure class="vendas__depoimento">
+        <span class="vendas__avatar">{{ depoimento.autor.charAt(0) }}</span>
+        <div>
+          <blockquote class="vendas__depoimento-texto">“{{ depoimento.texto }}”</blockquote>
+          <figcaption class="vendas__depoimento-autor">
+            <strong>{{ depoimento.autor }}</strong>
+            <span>{{ depoimento.cargo }}</span>
+          </figcaption>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== Como funciona ===== -->
+  <section class="vendas__secao vendas__secao--cinza" id="como-funciona">
+    <div class="vendas__container vendas__container--largo">
+      <h2 class="vendas__h2 vendas__h2--centro">Como funciona no dia a dia</h2>
+      <p class="vendas__secao-subtitulo">Registre o que fez, vincule gastos e consulte quando precisar.</p>
+
+      <div class="vendas__grade">
+        @for (exemplo of exemplos; track exemplo.titulo) {
+        <article class="vendas__card">
+          <h3 class="vendas__card-titulo">{{ exemplo.titulo }}</h3>
+          <p class="vendas__card-texto">{{ exemplo.texto }}</p>
+        </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Para quem é ===== -->
+  <section class="vendas__secao" id="para-quem">
+    <div class="vendas__container vendas__container--texto">
+      <h2 class="vendas__h2">Para quem é o<br />Porteira Gestão?</h2>
+      <p class="vendas__paragrafo">
+        O Porteira foi feito para <strong>pequenos e médios produtores</strong> que precisam de um
+        <strong>sistema simples</strong> que se encaixe na rotina da propriedade.
+      </p>
+      <p class="vendas__paragrafo">
+        Da safra à criação de animais, da venda de produtos ao planejamento de um novo projeto, você organiza tudo
+        sem precisar cadastrar notas fiscais nem controlar todo o estoque.
+      </p>
+      <p class="vendas__paragrafo vendas__paragrafo--destaque">
+        É tipo o seu caderninho, só que você anota e o Porteira organiza tudo pra você.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== Módulos (abas) ===== -->
+  <section class="vendas__secao vendas__secao--cinza" id="modulos">
+    <div class="vendas__container vendas__container--abas">
+      <h2 class="vendas__h2 vendas__h2--centro">O que você pode<br />gerenciar com o Porteira</h2>
+
+      <div class="vendas__abas" role="tablist" aria-label="Módulos do Porteira">
+        @for (modulo of modulos; track modulo.id) {
+        <button
+          type="button"
+          role="tab"
+          class="vendas__aba"
+          [class.vendas__aba--ativa]="modulo.id === moduloAtivoId()"
+          [attr.aria-selected]="modulo.id === moduloAtivoId()"
+          (click)="moduloAtivoId.set(modulo.id)"
+        >
+          {{ modulo.nome }}
+        </button>
+        }
+      </div>
+
+      @if (moduloAtivo(); as modulo) {
+      <div class="vendas__painel" role="tabpanel">
+        <h3 class="vendas__painel-titulo">{{ modulo.nome }}</h3>
+        <p class="vendas__painel-texto">{{ modulo.descricao }}</p>
+
+        @if (modulo.imagem) {
+        <div class="vendas__painel-imagem">
+          <img [src]="modulo.imagem" [alt]="modulo.alt ?? modulo.nome" />
+        </div>
+        }
+      </div>
+      }
+    </div>
+  </section>
+
+  <!-- ===== O que você vai ter ===== -->
+  <section class="vendas__secao" id="beneficios">
+    <div class="vendas__container vendas__container--medio">
+      <div class="vendas__beneficios-card">
+        <h2 class="vendas__h2">O que você vai ter<br />com o Porteira</h2>
+
+        <ul class="vendas__beneficios">
+          @for (beneficio of beneficios; track beneficio) {
+          <li class="vendas__beneficio">
+            <ng-icon name="lucideCheck" size="18" class="vendas__beneficio-check" />
+            {{ beneficio }}
+          </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Preços ===== -->
+  <section class="vendas__secao vendas__secao--cinza" id="oferta">
+    <div class="vendas__container vendas__container--medio">
+      <h2 class="vendas__h2 vendas__h2--centro">Comece com 30 dias grátis</h2>
+      <p class="vendas__secao-subtitulo">Sem cartão. Depois, escolha o plano que cabe na sua propriedade.</p>
+
+      <div class="vendas__planos">
+        <article class="vendas__plano">
+          <h3 class="vendas__plano-nome">Mensal</h3>
+          <p class="vendas__plano-preco">{{ formatarValor(precoMensal) }}<small>/mês</small></p>
+          <p class="vendas__plano-texto">Pague mês a mês e cancele quando quiser.</p>
+        </article>
+
+        <article class="vendas__plano vendas__plano--destaque">
+          <span class="vendas__plano-selo">Economize {{ formatarValor(economiaAnual) }}</span>
+          <h3 class="vendas__plano-nome">Anual</h3>
+          <p class="vendas__plano-preco">{{ formatarValor(precoAnual) }}<small>/ano</small></p>
+          <p class="vendas__plano-texto">Economia em relação a 12 mensalidades.</p>
+        </article>
+      </div>
+
+      <div class="vendas__planos-acoes">
+        <a [href]="whatsappTeste" target="_blank" rel="noopener" class="vendas__btn vendas__btn--primario">
+          <ng-icon name="lucideMessageCircle" size="20" />
+          Começar o teste grátis pelo WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Dúvidas frequentes ===== -->
+  <section class="vendas__secao" id="duvidas">
+    <div class="vendas__container vendas__container--faq">
+      <h2 class="vendas__h2 vendas__h2--centro">Dúvidas frequentes</h2>
+
+      <div class="vendas__faq">
+        @for (item of faq; track item.pergunta) {
+        <details class="vendas__faq-item" open>
+          <summary class="vendas__faq-pergunta">{{ item.pergunta }}</summary>
+          <p class="vendas__faq-resposta">{{ item.resposta }}</p>
+        </details>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Chamada final ===== -->
+  <section class="vendas__cta-final">
+    <div class="vendas__container vendas__cta-conteudo">
+      <h2 class="vendas__cta-titulo">Pronto para organizar a sua porteira?</h2>
+
+      <div class="vendas__cta-acoes">
+        <a href="#oferta" class="vendas__btn vendas__btn--branco" (click)="rolarPara('oferta', $event)">
+          Comece a usar
+        </a>
+        <a [href]="whatsappDuvidas" target="_blank" rel="noopener" class="vendas__btn vendas__btn--contorno-branco">
+          <ng-icon name="lucideMessageCircle" size="20" />
+          Tirar dúvidas no WhatsApp
+        </a>
+      </div>
+
+      <div class="vendas__login-faixa">
+        <span>Já é cliente? Continue de onde parou.</span>
+        <a routerLink="/login" class="vendas__btn-entrar">
+          <ng-icon name="lucideLogIn" size="18" />
+          Entrar no sistema
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Rodapé ===== -->
+  <footer class="vendas__rodape">
+    <div class="vendas__container vendas__rodape-conteudo">
+      <span>© {{ ano }} Porteira Gestão</span>
+      <nav class="vendas__rodape-links">
+        <a [href]="politicaPrivacidadeUrl" target="_blank" rel="noopener">Política de Privacidade</a>
+        <a [href]="whatsappAtendimento" target="_blank" rel="noopener">Atendimento</a>
+      </nav>
+    </div>
+  </footer>
+</div>
