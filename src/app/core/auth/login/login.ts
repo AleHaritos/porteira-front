@@ -1,7 +1,7 @@
 // core/auth/login/login.ts
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UsuarioService } from '../../services/usuario-service';
 import { AuthService } from '../AuthService';
 
@@ -9,7 +9,7 @@ type Etapa = 'numero' | 'senha' | 'cadastroSenha';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule /* + Hlm*Imports que já tinha */],
+  imports: [ReactiveFormsModule, RouterLink ],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

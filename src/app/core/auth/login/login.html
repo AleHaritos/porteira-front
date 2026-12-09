@@ -1,23 +1,65 @@
 <!-- core/auth/login/login.html -->
 <div class="login-page">
-  <div class="login-card">
+  <!-- Painel da marca (some no celular) -->
+  <aside class="login-hero">
+    <img src="vendas/marca-transparente.png" alt="Porteira Gestão" class="login-hero__logo" />
 
-    <div class="login-card__top">
-      <div class="login-card__brand">
-        <h1 class="login-card__title">Porteira</h1>
-      </div>
-      <p class="login-card__subtitle">Gerencie sua fazenda com inteligência</p>
+    <div class="login-hero__conteudo">
+      <h2 class="login-hero__titulo">
+        Da porteira para dentro,<br />
+        <span>tudo em um só lugar.</span>
+      </h2>
+      <p class="login-hero__texto">
+        Organize as anotações e as despesas da propriedade sem complicação.
+      </p>
+
+      <ul class="login-hero__lista">
+        <li>Financeiro e contas a pagar</li>
+        <li>Custo real de cada safra</li>
+        <li>Gastos por animal</li>
+        <li>Máquinas e equipamentos</li>
+      </ul>
     </div>
 
-    <div class="login-card__body">
-      <form [formGroup]="form" (ngSubmit)="entrar()" class="login-form">
+    <p class="login-hero__rodape">Feito de produtor para produtor</p>
+  </aside>
 
+  <!-- Faixa da marca para telas pequenas -->
+  <div class="login-faixa">
+    <img src="vendas/marca-transparente.png" alt="Porteira Gestão" class="login-faixa__logo" />
+  </div>
+
+  <!-- Formulário -->
+  <main class="login-lado">
+    <a routerLink="/" class="login-inicio">← Voltar ao início</a>
+
+    <div class="login-card">
+      <header class="login-card__cabecalho">
+        @switch (etapa()) {
+          @case ('numero') {
+            <h1 class="login-card__titulo">Bem-vindo de volta</h1>
+            <p class="login-card__subtitulo">Digite seu telefone para continuar.</p>
+          }
+          @case ('senha') {
+            <h1 class="login-card__titulo">Agora, sua senha</h1>
+            <p class="login-card__subtitulo">Entre para acessar a sua fazenda.</p>
+          }
+          @case ('cadastroSenha') {
+            <h1 class="login-card__titulo">Primeiro acesso</h1>
+            <p class="login-card__subtitulo">Crie uma senha para proteger a sua conta.</p>
+          }
+        }
+      </header>
+
+      <form [formGroup]="form" (ngSubmit)="entrar()" class="login-form">
         <div class="field">
           <label hlmLabel for="numero">Usuário</label>
           <input
             hlmInput
             id="numero"
             type="tel"
+            inputmode="tel"
+            autocomplete="tel"
             formControlName="numero"
             placeholder="Seu telefone"
             [readonly]="etapa() !== 'numero'"
@@ -34,6 +76,7 @@
               hlmInput
               id="senha"
               type="password"
+              [attr.autocomplete]="etapa() === 'cadastroSenha' ? 'new-password' : 'current-password'"
               formControlName="senha"
               placeholder="Sua senha"
               class="w-full field__input"
@@ -62,8 +105,12 @@
             Voltar
           </button>
         }
-
       </form>
+
+      <p class="login-ajuda">
+        Ainda não tem acesso?
+        <a href="https://wa.me/5511975729310" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a>
+      </p>
     </div>
-  </div>
+  </main>
 </div>

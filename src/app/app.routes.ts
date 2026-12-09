@@ -4,6 +4,13 @@ import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/vendas/vendas').then((m) => m.Vendas),
+  },
+  {
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () =>
@@ -14,7 +21,6 @@ export const routes: Routes = [
     component: Layout,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'home' },
       {
         path: 'home',
         loadComponent: () =>
@@ -143,6 +149,6 @@ export const routes: Routes = [
           },
         ],
       },
-    ]
-  }
+    ],
+  },
 ];
