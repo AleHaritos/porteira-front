@@ -1,0 +1,62 @@
+.novo-custo-fixo__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.25rem 0;
+}
+
+.novo-custo-fixo__linha {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.novo-custo-fixo__linha .novo-custo-fixo__campo {
+  flex: 1;
+  min-width: 160px;
+}
+
+.novo-custo-fixo__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.novo-custo-fixo__campo label {
+  font-weight: 600;
+  color: #374151;
+}
+
+.novo-custo-fixo__dica {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.novo-custo-fixo__erro {
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.novo-custo-fixo__vinculo-toggle {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.novo-custo-fixo__vinculo-toggle button {
+  flex: 1;
+}
+
+.novo-custo-fixo__toggle-btn--ativo {
+  background-color: #2f9e58 !important;
+  border-color: #2f9e58 !important;
+  color: #fff !important;
+}
+
+.novo-custo-fixo__btn-salvar {
+  background-color: #2f9e58;
+  color: #fff;
+}
+
+.novo-custo-fixo__btn-salvar:hover {
+  background-color: #278a4c;
+}

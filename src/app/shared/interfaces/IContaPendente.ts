@@ -1,7 +1,8 @@
 import { TipoTransacao } from './ITransacao';
 
 export type StatusParcela = 'PENDENTE' | 'BAIXADO';
-export type OrigemParcela = 'CONTA' | 'MANUTENCAO';
+export type OrigemParcela = 'CONTA' | 'MANUTENCAO' | 'FORNECEDOR';
+export type OrigemItemFornecedor = 'MANUTENCAO' | 'CONTA_FORNECEDOR' | 'VEICULO' | 'EQUIPAMENTO';
 
 export interface IParcelaContaPendente {
   id: number;
@@ -18,6 +19,8 @@ export interface IParcelaContaPendente {
   safraNome: string | null;
   projetoNome: string | null;
   origem: OrigemParcela;
+  competencia: string | null; // 'YYYY-MM', só nas linhas de fornecedor
+  quantidadeItens: number; // itens somados na linha (1 nas demais)
 }
 
 export interface ContaPendenteRequest {
@@ -43,4 +46,19 @@ export interface IContaPendente {
   safraId: number | null;
   safraNome: string | null;
   observacao: string | null;
+}
+
+export interface IItemFornecedorPendente {
+  origem: OrigemItemFornecedor;
+  id: number;
+  descricao: string;
+  dataVencimento: string;
+  valor: number;
+  status: StatusParcela;
+  dataBaixa: string | null;
+}
+
+export interface IBaixaFornecedor {
+  itensBaixados: number;
+  valorTotal: number;
 }

@@ -1,9 +1,17 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule, DatePipe } from '@angular/common';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideCheck, lucideTrendingUp, lucideTrendingDown } from '@ng-icons/lucide';
+import {
+  lucideCheck,
+  lucideChevronDown,
+  lucideChevronRight,
+  lucideTrendingDown,
+  lucideTrendingUp,
+} from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmPaginationImports } from '@spartan-ng/helm/pagination';
@@ -14,25 +22,32 @@ import { TruncarPipe } from '../../../shared/pipes/TruncarPipe';
 import { ContasPendentesService } from '../../../core/services/contas-pendentes-service';
 import { ManutencaoParceladaService } from '../../../core/services/veiculos/manutencao-parcelada-service';
 import { ToastService } from '../../../core/services/toast-service';
-import { IParcelaContaPendente, StatusParcela } from '../../../shared/interfaces/IContaPendente';
+import {
+  IItemFornecedorPendente,
+  IParcelaContaPendente,
+  StatusParcela,
+} from '../../../shared/interfaces/IContaPendente';
 import { TipoTransacao } from '../../../shared/interfaces/ITransacao';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
-import { NovaContaPendente } from '../nova-conta-pendente/nova-conta-pendente';
 
 @Component({
   selector: 'app-contas-pendentes',
   imports: [
     CommonModule,
+    ReactiveFormsModule,
     HlmTableImports,
     HlmPaginationImports,
     HlmButtonImports,
     HlmSelectImports,
     HlmLabelImports,
+    HlmDatePickerImports,
     NgIcon,
     DatePipe,
     TruncarPipe,
   ],
-  providers: [provideIcons({ lucidePlus, lucideCheck, lucideTrendingUp, lucideTrendingDown })],
+  providers: [
+    provideIcons({ lucideCheck, lucideChevronDown, lucideChevronRight, lucideTrendingUp, lucideTrendingDown }),
+  ],
   styleUrl: './contas-pendentes.css',
   templateUrl: './contas-pendentes.html',
 })
@@ -50,8 +65,18 @@ export class ContasPendentes implements OnInit {
   totalPaginas = signal(0);
   carregando = signal(false);
 
+  // Linhas de fornecedor expansíveis (chave = origem + id + competência + status)
+  expandidas = signal<Record<string, boolean>>({});
+  itensPorChave = signal<Record<string, IItemFornecedorPendente[]>>({});
+  carregandoItens = signal<Record<string, boolean>>({});
+
   tipoFiltro = signal<TipoTransacao | 'TODOS'>('TODOS');
   statusFiltro = signal<StatusParcela | 'TODOS'>('PENDENTE');
+
+  // Período de vencimento (opcional). Vencimentos são futuros, então o limite é bem alto.
+  maxDate = new Date(2100, 0, 1);
+  dataInicioControl = new FormControl<Date | null>(null);
+  dataFimControl = new FormControl<Date | null>(null);
 
   tipoFiltroOptions: { value: TipoTransacao | null; label: string }[] = [
     { value: null, label: 'Todos' },
@@ -111,6 +136,14 @@ export class ContasPendentes implements OnInit {
   }
 
   pesquisar() {
+    const inicio = this.dataInicioControl.value;
+    const fim = this.dataFimControl.value;
+
+    if (inicio && fim && inicio > fim) {
+      this.toastService.showError('Erro', 'A data inicial não pode ser maior que a data final');
+      return;
+    }
+
     this.paginaAtual.set(0);
     this.carregar();
   }
@@ -118,8 +151,17 @@ export class ContasPendentes implements OnInit {
   limparFiltros() {
     this.tipoFiltro.set('TODOS');
     this.statusFiltro.set('TODOS');
+    this.dataInicioControl.setValue(null);
+    this.dataFimControl.setValue(null);
     this.paginaAtual.set(0);
     this.carregar();
+  }
+
+  private formatarDataIso(data: Date): string {
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
   }
 
   carregar() {
@@ -128,6 +170,8 @@ export class ContasPendentes implements OnInit {
 
     const status = this.statusFiltro();
     const tipo = this.tipoFiltro();
+    const dataInicio = this.dataInicioControl.value;
+    const dataFim = this.dataFimControl.value;
 
     this.carregando.set(true);
     this.contasPendentesService
@@ -137,11 +181,16 @@ export class ContasPendentes implements OnInit {
         10,
         status === 'TODOS' ? null : status,
         tipo === 'TODOS' ? null : tipo,
+        dataInicio ? this.formatarDataIso(dataInicio) : null,
+        dataFim ? this.formatarDataIso(dataFim) : null,
       )
       .subscribe({
         next: (res) => {
           this.parcelas.set(res.content);
           this.totalPaginas.set(res.totalPages);
+          this.expandidas.set({});
+          this.itensPorChave.set({});
+          this.carregandoItens.set({});
           this.carregando.set(false);
         },
         error: () => {
@@ -157,21 +206,72 @@ export class ContasPendentes implements OnInit {
     this.carregar();
   }
 
-  abrirNovaContaPendente() {
-    const fazendaId = this.fazendaId();
-    if (fazendaId == null) return;
+  // ---- linhas de fornecedor ----
 
-    const dialogRef = this.dialogService.open(NovaContaPendente, {
-      context: { fazendaId },
-      contentClass: 'sm:!max-w-[950px], sm:!min-w-[680px]',
-    });
-
-    dialogRef.closed$.subscribe((criada) => {
-      if (criada) this.carregar();
-    });
+  chave(parcela: IParcelaContaPendente): string {
+    return `${parcela.origem}-${parcela.id}-${parcela.competencia ?? ''}-${parcela.status}`;
   }
 
+  ehFornecedor(parcela: IParcelaContaPendente): boolean {
+    return parcela.origem === 'FORNECEDOR';
+  }
+
+  estaExpandida(parcela: IParcelaContaPendente): boolean {
+    return !!this.expandidas()[this.chave(parcela)];
+  }
+
+  alternarDetalhe(parcela: IParcelaContaPendente) {
+    const chave = this.chave(parcela);
+
+    if (this.expandidas()[chave]) {
+      this.expandidas.update((atual) => ({ ...atual, [chave]: false }));
+      return;
+    }
+
+    this.expandidas.update((atual) => ({ ...atual, [chave]: true }));
+
+    const fazendaId = this.fazendaId();
+    if (this.itensPorChave()[chave] || fazendaId == null || !parcela.competencia) return;
+
+    this.carregandoItens.update((atual) => ({ ...atual, [chave]: true }));
+    this.contasPendentesService
+      .buscarItensFornecedor(fazendaId, parcela.id, parcela.competencia, parcela.status as StatusParcela)
+      .subscribe({
+        next: (itens) => {
+          this.itensPorChave.update((atual) => ({ ...atual, [chave]: itens }));
+          this.carregandoItens.update((atual) => ({ ...atual, [chave]: false }));
+        },
+        error: () => {
+          this.carregandoItens.update((atual) => ({ ...atual, [chave]: false }));
+          this.toastService.showError('Erro', 'Não foi possível carregar os itens do fornecedor');
+        },
+      });
+  }
+
+  origemItemLabel(origem: string): string {
+    const labels: Record<string, string> = {
+      MANUTENCAO: 'Parcelada',
+      CONTA_FORNECEDOR: 'Conta',
+      VEICULO: 'Veículo',
+      EQUIPAMENTO: 'Equipamento',
+    };
+    return labels[origem] ?? origem;
+  }
+
+  formatarCompetencia(competencia: string | null | undefined): string {
+    if (!competencia) return '';
+    const [ano, mes] = competencia.split('-');
+    return `${mes}/${ano}`;
+  }
+
+  // ---- baixa ----
+
   darBaixa(parcela: IParcelaContaPendente) {
+    if (this.ehFornecedor(parcela)) {
+      this.darBaixaFornecedor(parcela);
+      return;
+    }
+
     const acao = parcela.tipo === 'RECEITA' ? 'recebimento' : 'pagamento';
 
     const dialogRef = this.dialogService.open(ConfirmDialog, {
@@ -204,6 +304,41 @@ export class ContasPendentes implements OnInit {
     });
   }
 
+  private darBaixaFornecedor(parcela: IParcelaContaPendente) {
+    const fazendaId = this.fazendaId();
+    const competencia = parcela.competencia;
+    if (fazendaId == null || !competencia) return;
+
+    const quantidade = parcela.quantidadeItens ?? 0;
+    const itens = quantidade === 1 ? 'item' : 'itens';
+
+    const dialogRef = this.dialogService.open(ConfirmDialog, {
+      context: {
+        titulo: 'Confirmar pagamento',
+        mensagem: `Confirmar o pagamento de ${quantidade} ${itens} de "${parcela.descricao}" referentes a ${this.formatarCompetencia(competencia)}, no total de ${this.formatarValor(parcela.valor)}?`,
+        textoConfirmar: 'Confirmar',
+      },
+      contentClass: 'sm:!max-w-[420px]',
+    });
+
+    dialogRef.closed$.subscribe((confirmado) => {
+      if (!confirmado) return;
+
+      this.contasPendentesService.darBaixaFornecedor(fazendaId, parcela.id, competencia).subscribe({
+        next: (res) => {
+          this.toastService.showSuccess(
+            'Sucesso',
+            `${res.itensBaixados} ${res.itensBaixados === 1 ? 'item pago' : 'itens pagos'} (${this.formatarValor(res.valorTotal)})`,
+          );
+          this.carregar();
+        },
+        error: () => {
+          this.toastService.showError('Erro', 'Não foi possível pagar os itens do fornecedor');
+        },
+      });
+    });
+  }
+
   tipoClasse(tipo: string): string {
     return tipo === 'RECEITA' ? 'fazenda-table__badge--receita' : 'fazenda-table__badge--gasto';
   }
@@ -221,6 +356,7 @@ export class ContasPendentes implements OnInit {
   }
 
   vinculo(parcela: IParcelaContaPendente): string {
+    if (this.ehFornecedor(parcela)) return 'Fornecedor';
     return parcela.negocioNome ?? parcela.safraNome ?? parcela.projetoNome ?? '-';
   }
 

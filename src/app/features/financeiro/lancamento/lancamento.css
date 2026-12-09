@@ -1,0 +1,186 @@
+.lancamento {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.lancamento__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #cdebd6;
+  border-left: 4px solid #2f9e58;
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, #e3f5e8 0%, #f3faf6 60%, #ffffff 100%);
+}
+
+.lancamento__titulo {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1e6b3a;
+}
+
+.lancamento__subtitulo {
+  font-size: 0.85rem;
+  color: #4b6b57;
+}
+
+.lancamento__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.lancamento__card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+.lancamento__card:hover {
+  border-color: #2f9e58;
+  background-color: #f3faf6;
+  transform: translateY(-1px);
+}
+
+.lancamento__card-icone {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lancamento__card-icone--transacao {
+  background-color: #e3f5e8;
+  color: #278a4c;
+}
+
+.lancamento__card-icone--pendente {
+  background-color: #fffbeb;
+  color: #b45309;
+}
+
+.lancamento__card-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.lancamento__card-titulo {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.lancamento__card-descricao {
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.lancamento__card-plus {
+  color: #278a4c;
+  flex-shrink: 0;
+}
+
+/* ---- listas ---- */
+
+.lancamento__listas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1rem;
+}
+
+.lancamento__lista-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.lancamento__lista-titulo {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.lancamento__lista-subtitulo {
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.lancamento__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.lancamento__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.5rem;
+  background-color: #fbfefc;
+  border: 1px solid #f0f4f1;
+}
+
+.lancamento__item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.lancamento__item-data {
+  font-size: 0.72rem;
+  color: #9ca3af;
+}
+
+.lancamento__item-descricao {
+  font-size: 0.85rem;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lancamento__item-valor {
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lancamento__item-valor--receita {
+  color: #278a4c;
+}
+
+.lancamento__item-valor--gasto {
+  color: #c0392b;
+}
+
+.lancamento__vazio {
+  text-align: center;
+  color: #9ca3af;
+  font-size: 0.85rem;
+  padding: 1rem 0;
+}
